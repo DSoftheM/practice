@@ -1,1 +1,1 @@
-console.log("service worker 123")
+console.log("service worker 1234")
