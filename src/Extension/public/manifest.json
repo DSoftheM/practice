@@ -1,0 +1,14 @@
+{
+  "manifest_version": 3,
+  "name": "TG Media Downloader (Edu)",
+  "version": "0.1.0",
+  "permissions": ["downloads", "storage", "scripting", "activeTab"],
+  "host_permissions": ["https://web.telegram.org/*"],
+  "background": { "service_worker": "./src/sw.js" },
+  "content_scripts": [{
+    "matches": ["https://web.telegram.org/*"],
+    "js": ["./src/content.js"],
+    "run_at": "document_idle"
+  }],
+  "options_page": "./src/options.html"
+}
