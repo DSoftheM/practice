@@ -1,53 +1,83 @@
 import debounce from "lodash.debounce"
-import {} from "lodash"
-import {} from "axios"
 
-const debounced = debounce(addButtons, 300)
+const processVideo = debounce(_processVideo, 300)
+const processAudio = debounce(_processAudio, 300)
+
+const messagesLayout = document.querySelector(".messages-layout")!
+
+const processedVideos = new Set<HTMLVideoElement>()
+const processedAudios = new Set<HTMLAudioElement>()
 
 const observer = new MutationObserver((mutations) => {
   mutations.forEach((mutation) => {
     mutation.addedNodes.forEach((node) => {
-      if (node instanceof HTMLVideoElement) {
-        console.log(`Found new video: ${node.src}`)
+      if (!messagesLayout.contains(node)) return
+
+      if (node instanceof HTMLVideoElement && !processedVideos.has(node)) {
+        const src = node.src || node.querySelector("source")?.src
+        if (!src) {
+          console.warn(`Video has no source`, node)
+          return
+        }
+        console.log(`Found new video: ${node.src}`, node)
+        processedVideos.add(node)
+        processVideo(node)
+      }
+
+      if (node instanceof HTMLAudioElement && !processedAudios.has(node)) {
+        const src = node.src || node.querySelector("source")?.src
+        if (!src) {
+          console.warn(`Audio has no source`, node)
+          return
+        }
+        console.log(`Found new audio: ${node.src}`, node)
+        processedAudios.add(node)
+        processAudio(node)
       }
     })
   })
 })
 
-// function debounce<F extends (...args: any[]) => void>(func: F, waitFor: number) {
-//   let timeout: number | undefined
-
-//   return (...args: Parameters<F>) => {
-//     if (timeout) {
-//       clearTimeout(timeout)
-//     }
-//     timeout = setTimeout(() => {
-//       func(...args)
-//     }, waitFor)
-//   }
-// }
-
 observer.observe(document.body, { childList: true, subtree: true })
 
-function addButtons() {
-  const videos = document.querySelectorAll("video")
-  console.log(`Found ${videos.length} videos`)
+function _processVideo(videoElement: HTMLVideoElement) {
+  console.log(`Found new video: ${videoElement.src}`, videoElement)
 
-  videos.forEach((video, index) => {
-    const src = video.src || video.querySelector("source")?.src
-    if (!src) {
-      console.warn(`Video ${index + 1} has no source`)
-      return
-    }
-    video.parentElement?.appendChild(createButton(src))
-  })
+  const src = (videoElement.src || videoElement.querySelector("source")?.src)!
+
+  videoElement.parentElement?.parentElement?.appendChild(createDownloadVideoButton(src))
 }
 
-function createButton(src: string) {
+function _processAudio(audioElement: HTMLAudioElement) {
+  console.log(`Found new audio: ${audioElement.src}`, audioElement)
+
+  const src = (audioElement.src || audioElement.querySelector("source")?.src)!
+
+  audioElement.parentElement?.parentElement?.appendChild(createDownloadAudioButton(src))
+}
+
+function createDownloadVideoButton(src: string) {
   const button = document.createElement("button")
   button.innerText = `Download Video`
+  button.classList.add(prefix(`download-video-button`))
   button.addEventListener("click", () => {
     console.log(`Downloading video from ${src}`)
+    chrome.runtime.sendMessage({ type: "DOWNLOAD", mediaInfo: { src, type: "video" } })
   })
   return button
+}
+
+function createDownloadAudioButton(src: string) {
+  const button = document.createElement("button")
+  button.innerText = `Download Audio`
+  button.classList.add(prefix(`download-audio-button`))
+  button.addEventListener("click", () => {
+    console.log(`Downloading audio from ${src}`)
+    chrome.runtime.sendMessage({ type: "DOWNLOAD", mediaInfo: { src, type: "audio" } })
+  })
+  return button
+}
+
+function prefix(str: string) {
+  return `tweb_${str}`
 }

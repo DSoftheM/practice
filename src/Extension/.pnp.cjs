@@ -27,12 +27,13 @@ const RAW_RUNTIME_STATE =
       [null, {\
         "packageLocation": "./",\
         "packageDependencies": [\
+          ["@types/chrome", "npm:0.1.24"],\
           ["@types/lodash", "npm:4.17.20"],\
           ["@types/lodash.debounce", "npm:4.0.9"],\
           ["axios", "npm:1.12.2"],\
           ["lodash", "npm:4.17.21"],\
           ["lodash.debounce", "npm:4.0.8"],\
-          ["typescript", "patch:typescript@npm%3A5.9.3#optional!builtin<compat/typescript>::version=5.9.3&hash=b45daf"],\
+          ["typescript", "patch:typescript@npm%3A5.2.2#optional!builtin<compat/typescript>::version=5.2.2&hash=f3b441"],\
           ["vite", "virtual:e0c05a590245a914ec5e6efee97552f4836acc5edf45ab651148ff2ed43b7de3b51c0f1befc8d411551f0bb247473b732b0b80ffad3c85ddfcd677248b53d829#npm:5.4.21"]\
         ],\
         "linkType": "SOFT"\
@@ -510,11 +511,50 @@ const RAW_RUNTIME_STATE =
         "linkType": "HARD"\
       }]\
     ]],\
+    ["@types/chrome", [\
+      ["npm:0.1.24", {\
+        "packageLocation": "./.yarn/cache/@types-chrome-npm-0.1.24-0434795a5f-69a0b81513.zip/node_modules/@types/chrome/",\
+        "packageDependencies": [\
+          ["@types/chrome", "npm:0.1.24"],\
+          ["@types/filesystem", "npm:0.0.36"],\
+          ["@types/har-format", "npm:1.2.16"]\
+        ],\
+        "linkType": "HARD"\
+      }]\
+    ]],\
     ["@types/estree", [\
       ["npm:1.0.8", {\
         "packageLocation": "./.yarn/cache/@types-estree-npm-1.0.8-2195bac6d6-25a4c16a67.zip/node_modules/@types/estree/",\
         "packageDependencies": [\
           ["@types/estree", "npm:1.0.8"]\
+        ],\
+        "linkType": "HARD"\
+      }]\
+    ]],\
+    ["@types/filesystem", [\
+      ["npm:0.0.36", {\
+        "packageLocation": "./.yarn/cache/@types-filesystem-npm-0.0.36-8d0026c1c8-ec831040fe.zip/node_modules/@types/filesystem/",\
+        "packageDependencies": [\
+          ["@types/filesystem", "npm:0.0.36"],\
+          ["@types/filewriter", "npm:0.0.33"]\
+        ],\
+        "linkType": "HARD"\
+      }]\
+    ]],\
+    ["@types/filewriter", [\
+      ["npm:0.0.33", {\
+        "packageLocation": "./.yarn/cache/@types-filewriter-npm-0.0.33-f2c6fe3dc9-495a4bb424.zip/node_modules/@types/filewriter/",\
+        "packageDependencies": [\
+          ["@types/filewriter", "npm:0.0.33"]\
+        ],\
+        "linkType": "HARD"\
+      }]\
+    ]],\
+    ["@types/har-format", [\
+      ["npm:1.2.16", {\
+        "packageLocation": "./.yarn/cache/@types-har-format-npm-1.2.16-6e18e7d7d6-b7ecef1ca2.zip/node_modules/@types/har-format/",\
+        "packageDependencies": [\
+          ["@types/har-format", "npm:1.2.16"]\
         ],\
         "linkType": "HARD"\
       }]\
@@ -1732,22 +1772,23 @@ const RAW_RUNTIME_STATE =
         "packageLocation": "./",\
         "packageDependencies": [\
           ["tweb", "workspace:."],\
+          ["@types/chrome", "npm:0.1.24"],\
           ["@types/lodash", "npm:4.17.20"],\
           ["@types/lodash.debounce", "npm:4.0.9"],\
           ["axios", "npm:1.12.2"],\
           ["lodash", "npm:4.17.21"],\
           ["lodash.debounce", "npm:4.0.8"],\
-          ["typescript", "patch:typescript@npm%3A5.9.3#optional!builtin<compat/typescript>::version=5.9.3&hash=b45daf"],\
+          ["typescript", "patch:typescript@npm%3A5.2.2#optional!builtin<compat/typescript>::version=5.2.2&hash=f3b441"],\
           ["vite", "virtual:e0c05a590245a914ec5e6efee97552f4836acc5edf45ab651148ff2ed43b7de3b51c0f1befc8d411551f0bb247473b732b0b80ffad3c85ddfcd677248b53d829#npm:5.4.21"]\
         ],\
         "linkType": "SOFT"\
       }]\
     ]],\
     ["typescript", [\
-      ["patch:typescript@npm%3A5.9.3#optional!builtin<compat/typescript>::version=5.9.3&hash=b45daf", {\
-        "packageLocation": "./.yarn/cache/typescript-patch-69b2baf383-5d416ad4f2.zip/node_modules/typescript/",\
+      ["patch:typescript@npm%3A5.2.2#optional!builtin<compat/typescript>::version=5.2.2&hash=f3b441", {\
+        "packageLocation": "./.yarn/cache/typescript-patch-3914634c3a-f79cc2ba80.zip/node_modules/typescript/",\
         "packageDependencies": [\
-          ["typescript", "patch:typescript@npm%3A5.9.3#optional!builtin<compat/typescript>::version=5.9.3&hash=b45daf"]\
+          ["typescript", "patch:typescript@npm%3A5.2.2#optional!builtin<compat/typescript>::version=5.2.2&hash=f3b441"]\
         ],\
         "linkType": "HARD"\
       }]\
