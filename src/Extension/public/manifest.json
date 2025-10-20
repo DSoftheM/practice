@@ -5,11 +5,17 @@
   "permissions": ["downloads", "storage", "scripting", "activeTab"],
   "host_permissions": ["https://web.telegram.org/*"],
   "background": { "service_worker": "./src/sw.js" },
-  "content_scripts": [{
-    "matches": ["https://web.telegram.org/*"],
-    "js": ["./src/content.js"],
-    "css": ["./src/content.css"],
-    "run_at": "document_idle"
-  }],
+  "content_scripts": [
+    {
+      "matches": ["https://web.telegram.org/*"],
+      "js": ["./src/content.js"],
+      "css": ["./src/content.css"],
+      "run_at": "document_idle"
+    }
+  ],
+  "action": {
+    "default_icon": "icons/icon48.png",
+    "default_title": "TG Media Downloader"
+  },
   "options_page": "./src/options.html"
 }
