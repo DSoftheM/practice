@@ -4,40 +4,50 @@ import { Message } from "./message"
 const processVideo = debounce(_processVideo, 300)
 const processAudio = debounce(_processAudio, 300)
 
-const messagesLayout = document.querySelector(".messages-layout")!
+let messagesLayout: HTMLElement = null!
 
-const processedVideos = new Set<HTMLVideoElement>()
-const processedAudios = new Set<HTMLAudioElement>()
+const checkMessagesLayout = setInterval(() => {
+  messagesLayout = document.querySelector(".messages-layout")! || document.querySelector(".chat")!
+  if (messagesLayout) {
+    start()
+    clearInterval(checkMessagesLayout)
+  }
+}, 200)
 
-console.log("Tweb extension has started")
+function start() {
+  const processedVideos = new Set<HTMLVideoElement>()
+  const processedAudios = new Set<HTMLAudioElement>()
 
-const observer = new MutationObserver((mutations) => {
-  mutations.forEach((mutation) => {
-    mutation.addedNodes.forEach((_node) => {
-      if (!messagesLayout.contains(_node)) return
-      const node = _node as HTMLVideoElement | HTMLAudioElement
-      const src = node.src || node.querySelector("source")?.src
-      if (!src) {
-        console.warn(`Element has no source`, node)
-        return
-      }
+  console.log("Tweb extension has started")
 
-      if (node instanceof HTMLVideoElement && !processedVideos.has(node)) {
-        console.log(`Found new video: ${node.src}`, node)
-        processedVideos.add(node)
-        processVideo(node)
-      }
+  const observer = new MutationObserver((mutations) => {
+    mutations.forEach((mutation) => {
+      mutation.addedNodes.forEach((node) => {
+        if (!messagesLayout.contains(node)) return
+        if (!(node instanceof HTMLVideoElement || node instanceof HTMLAudioElement)) return
+        const src = node.src || node.querySelector("source")?.src
+        if (!src) {
+          console.warn(`Element has no source`, node)
+          return
+        }
 
-      if (node instanceof HTMLAudioElement && !processedAudios.has(node)) {
-        console.log(`Found new audio: ${node.src}`, node)
-        processedAudios.add(node)
-        processAudio(node)
-      }
+        if (node instanceof HTMLVideoElement && !processedVideos.has(node)) {
+          console.log(`Found new video: ${node.src}`, node)
+          processedVideos.add(node)
+          processVideo(node)
+        }
+
+        if (node instanceof HTMLAudioElement && !processedAudios.has(node)) {
+          console.log(`Found new audio: ${node.src}`, node)
+          processedAudios.add(node)
+          processAudio(node)
+        }
+      })
     })
   })
-})
 
-observer.observe(document.body, { childList: true, subtree: true })
+  observer.observe(document.body, { childList: true, subtree: true })
+}
 
 function _processVideo(videoElement: HTMLVideoElement) {
   console.log(`Found new video: ${videoElement.src}`, videoElement)
@@ -62,7 +72,11 @@ function createDownloadVideoButton(src: string) {
   button.addEventListener("click", () => {
     console.log(`Downloading video from ${src}`)
     const message: Message = { type: "DOWNLOAD", mediaInfo: { src, type: "video" } }
-    chrome.runtime.sendMessage(message)
+
+    fetch("https://web.telegram.org/a/progressive/document5454241950590859835", {
+      headers: { Range: "bytes=0-" },
+      credentials: "include",
+    })
   })
   return button
 }
@@ -82,3 +96,17 @@ function createDownloadAudioButton(src: string) {
 function prefix(str: string) {
   return `tweb_${str}`
 }
+
+chrome.runtime.onMessage.addListener((msg) => {
+  if (msg.type === "FETCH_BLOB") {
+    fetch(msg.src)
+      .then((r) => r.blob())
+      .then((blob) => {
+        chrome.runtime.sendMessage({
+          type: "BLOB_READY",
+          blobData: URL.createObjectURL(blob),
+          originalType: msg.mediaType,
+        })
+      })
+  }
+})

@@ -4,10 +4,10 @@ export default defineConfig({
   plugins: [],
   build: {
     rollupOptions: {
-      preserveEntrySignatures: "strict",
       input: {
         content: "./src/content.ts",
         options: "./src/options.html",
+        popup: "./src/popup.html",
         sw: "./src/sw.ts",
       },
       output: {

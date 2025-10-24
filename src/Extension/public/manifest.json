@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "TG Media Downloader (Edu)",
   "version": "0.1.0",
-  "permissions": ["downloads", "storage", "scripting", "activeTab"],
+  "permissions": ["downloads", "storage", "scripting", "activeTab", "notifications"],
   "host_permissions": ["https://web.telegram.org/*"],
   "background": { "service_worker": "./src/sw.js" },
   "content_scripts": [
@@ -15,7 +15,8 @@
   ],
   "action": {
     "default_icon": "icons/icon48.png",
-    "default_title": "TG Media Downloader"
+    "default_title": "TG Media Downloader",
+    "default_popup": "./src/popup.html"
   },
   "options_page": "./src/options.html"
 }
