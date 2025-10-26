@@ -1,0 +1,14 @@
+name: tweb
+
+services:
+  tweb-postgres:
+    restart: unless-stopped
+    image: postgres
+    ports:
+      - "5477:5432"
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: tweb
+    volumes:
+      - /var/lib/postgresql/data

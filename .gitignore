@@ -1,1 +1,3 @@
 ﻿src/Extension/.yarn/cache
+**/bin/**
+**/obj/**

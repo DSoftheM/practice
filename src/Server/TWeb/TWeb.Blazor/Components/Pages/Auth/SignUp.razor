@@ -1,0 +1,79 @@
+﻿@page "/signup"
+@using System.ComponentModel.DataAnnotations
+@using TWeb.Services.Auth
+
+@inject AuthService AuthService
+
+@rendermode InteractiveServer
+
+<PageTitle>Sign up</PageTitle>
+
+<h1>Sign up</h1>
+
+<div>
+    <EditForm OnValidSubmit="OnRegisterAsync" Model="Model" FormName="SignUpForm">
+        <DataAnnotationsValidator />
+        <ValidationSummary />
+
+        <div>
+            <label for="email">Email</label>
+            <InputText type="email" id="email" @bind-Value="Model.Email" required />
+        </div>
+        <div>
+            <label for="login">Login</label>
+            <InputText type="text" id="login" @bind-Value="Model.Login" required />
+        </div>
+        <div>
+            <label for="password">Password</label>
+            <InputText type="password" id="password" @bind-Value="Model.Password" required />
+        </div>
+        <div>
+            <label for="confirm-password">Confirm Password</label>
+            <InputText type="password" id="confirm-password" @bind-Value="Model.ConfirmPassword" required />
+        </div>
+        <Button Color="ButtonColor.Primary"> Primary </Button>
+        <button type="submit">Sign Up</button>
+        @if (!string.IsNullOrEmpty(ErrorMessage))
+        {
+            <div class="text-danger">@ErrorMessage</div>
+        }
+    </EditForm>
+</div>
+
+@code {
+    [SupplyParameterFromForm]
+    private RegisterModel Model { get; set; } = new();
+    
+    private string? ErrorMessage;
+
+    private async Task OnRegisterAsync()
+    {
+        if (Model.Password != Model.ConfirmPassword)
+        {
+            ErrorMessage = "Passwords do not match";
+            return;
+        }
+        
+        try
+        {
+            await AuthService.Register(new AuthRegisterDto()
+            {
+                Login = Model.Login,
+                Password = Model.Password,
+                Email = Model.Email
+            });
+        }
+        catch (Exception ex)
+        {
+            ErrorMessage = ex.Message;
+        }
+    }
+
+    public class RegisterModel
+    {
+        public string Login { get; set; } = string.Empty;
+        public string Email { get; set; } = string.Empty;
+        public string Password { get; set; } = string.Empty;
+        public string ConfirmPassword { get; set; } = string.Empty;
+    }
+}

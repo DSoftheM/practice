@@ -9,6 +9,7 @@ export default defineConfig({
         options: "./src/options.html",
         popup: "./src/popup.html",
         sw: "./src/sw.ts",
+        injected: "./src/injected.ts",
       },
       output: {
         exports: "named",

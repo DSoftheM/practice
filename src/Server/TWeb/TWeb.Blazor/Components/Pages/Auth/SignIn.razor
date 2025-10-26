@@ -1,0 +1,39 @@
+﻿@page "/signin"
+@using TWeb.Services.Auth
+
+@inject AuthService AuthService
+
+<PageTitle>Sign in</PageTitle>
+
+<h1>Sign in</h1>
+
+<div>
+    <EditForm OnValidSubmit="OnSubmit" Model="Model" FormName="SignInForm">
+        <DataAnnotationsValidator />
+        <ValidationSummary />
+
+        <div>
+            <label for="login">Login</label>
+            <InputText id="login" @bind-Value="Model.Login" required />
+        </div>
+        <div>
+            <label for="password">Password</label>
+            <InputText type="password" id="password" @bind-Value="Model.Password" required />
+        </div>
+        <button type="submit">Sign in</button>
+    </EditForm>
+</div>
+
+@code {
+    [SupplyParameterFromForm]
+    private AuthLoginDto Model { get; set; } = new()
+    {
+        Login = string.Empty,
+        Password = string.Empty
+    };
+
+    private async Task OnSubmit()
+    {
+        await AuthService.Login(Model);
+    }
+}

@@ -1,0 +1,19 @@
+﻿@page "/profile"
+@rendermode InteractiveServer
+
+<PageTitle>Profile</PageTitle>
+
+<h1>Profile</h1>
+
+<p>Subscription status: @subscriptionStatus</p>
+
+<button class="btn btn-primary" @onclick="Logout">Logout</button>
+
+@code {
+    private string subscriptionStatus = "Not subscribed";
+
+    private void Logout()
+    {
+        subscriptionStatus = "Not subscribed";
+    }
+}

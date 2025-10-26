@@ -14,6 +14,8 @@ const checkMessagesLayout = setInterval(() => {
   }
 }, 200)
 
+inject()
+
 function start() {
   const processedVideos = new Set<HTMLVideoElement>()
   const processedAudios = new Set<HTMLAudioElement>()
@@ -65,18 +67,19 @@ function _processAudio(audioElement: HTMLAudioElement) {
   audioElement.parentElement?.parentElement?.appendChild(createDownloadAudioButton(src))
 }
 
+function inject() {
+  const script = document.createElement("script")
+  script.src = chrome.runtime.getURL("src/injected.js")
+  document.head.appendChild(script)
+  script.onload = script.remove
+}
+
 function createDownloadVideoButton(src: string) {
   const button = document.createElement("button")
   button.innerText = `Download Video`
   button.classList.add(prefix(`download-video-button`))
   button.addEventListener("click", () => {
-    console.log(`Downloading video from ${src}`)
-    const message: Message = { type: "DOWNLOAD", mediaInfo: { src, type: "video" } }
-
-    fetch("https://web.telegram.org/a/progressive/document5454241950590859835", {
-      headers: { Range: "bytes=0-" },
-      credentials: "include",
-    })
+    document.dispatchEvent(new CustomEvent("video_download", { detail: { src } }))
   })
   return button
 }
