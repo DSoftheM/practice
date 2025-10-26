@@ -12,38 +12,41 @@
 
 <div>
     <EditForm OnValidSubmit="OnRegisterAsync" Model="Model" FormName="SignUpForm">
-        <DataAnnotationsValidator />
-        <ValidationSummary />
+        <DataAnnotationsValidator/>
+        <ValidationSummary/>
 
-        <div>
-            <label for="email">Email</label>
-            <InputText type="email" id="email" @bind-Value="Model.Email" required />
+        <div style="display: flex; flex-direction: column; gap: 12px">
+            <div>
+                <label for="email">Email</label>
+                <TextInput type="email" id="email" @bind-Value="Model.Email" required Placeholder="Email"/>
+            </div>
+            <div>
+                <label for="login">Login</label>
+                <TextInput type="text" id="login" @bind-Value="Model.Login" required Placeholder="Login"/>
+            </div>
+            <div>
+                <label for="password">Password</label>
+                <TextInput type="password" id="password" @bind-Value="Model.Password" required Placeholder="Password"/>
+            </div>
+            <div>
+                <label for="confirm-password">Confirm Password</label>
+                <TextInput type="password" id="confirm-password" @bind-Value="Model.ConfirmPassword" required Placeholder="Confirm Password"/>
+            </div>
+
+            <div style="display: flex; flex-direction: column; gap: 4px; align-items: start">
+                <Button Color="ButtonColor.Primary" type="@ButtonType.Submit">Sign Up</Button>
+                @if (!string.IsNullOrEmpty(ErrorMessage))
+                {
+                    <div class="text-danger">@ErrorMessage</div>
+                }
+            </div>
         </div>
-        <div>
-            <label for="login">Login</label>
-            <InputText type="text" id="login" @bind-Value="Model.Login" required />
-        </div>
-        <div>
-            <label for="password">Password</label>
-            <InputText type="password" id="password" @bind-Value="Model.Password" required />
-        </div>
-        <div>
-            <label for="confirm-password">Confirm Password</label>
-            <InputText type="password" id="confirm-password" @bind-Value="Model.ConfirmPassword" required />
-        </div>
-        <Button Color="ButtonColor.Primary"> Primary </Button>
-        <button type="submit">Sign Up</button>
-        @if (!string.IsNullOrEmpty(ErrorMessage))
-        {
-            <div class="text-danger">@ErrorMessage</div>
-        }
     </EditForm>
 </div>
 
 @code {
-    [SupplyParameterFromForm]
-    private RegisterModel Model { get; set; } = new();
-    
+    [SupplyParameterFromForm] private RegisterModel Model { get; set; } = new();
+
     private string? ErrorMessage;
 
     private async Task OnRegisterAsync()
@@ -53,7 +56,7 @@
             ErrorMessage = "Passwords do not match";
             return;
         }
-        
+
         try
         {
             await AuthService.Register(new AuthRegisterDto()
@@ -76,4 +79,5 @@
         public string Password { get; set; } = string.Empty;
         public string ConfirmPassword { get; set; } = string.Empty;
     }
+
 }
