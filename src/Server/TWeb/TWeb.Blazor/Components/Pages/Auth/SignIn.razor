@@ -1,4 +1,6 @@
 ﻿@page "/signin"
+@attribute [AllowAnonymous]
+@using Microsoft.AspNetCore.Authorization
 @using TWeb.Services.Auth
 
 @inject AuthService AuthService

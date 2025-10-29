@@ -1,8 +1,9 @@
 ﻿@page "/signup"
 @using System.ComponentModel.DataAnnotations
 @using System.Net
+@using Microsoft.AspNetCore.Authorization
 @using TWeb.Services.Auth
-
+@attribute [AllowAnonymous]
 @inject AuthService AuthService
 @inject IHttpContextAccessor HttpContextAccessor
 @inject HttpClient Http
@@ -42,6 +43,10 @@
                 {
                     <div class="text-danger">@_errorMessage</div>
                 }
+                @if (!string.IsNullOrEmpty(_successMessage))
+                {
+                    <div class="text-success">@_successMessage You can <a href="signin">sign in</a></div>
+                }
             </div>
         </div>
     </EditForm>
@@ -51,6 +56,7 @@
     [SupplyParameterFromForm] private RegisterModel Model { get; set; } = new();
 
     private string? _errorMessage;
+    private string? _successMessage;
 
     private async Task OnRegisterAsync()
     {
@@ -68,6 +74,14 @@
                 Password = Model.Password,
                 Email = Model.Email
             });
+            if (response.IsSuccessStatusCode)
+            {
+                _successMessage = "User registered successfully.";
+            }
+            else
+            {
+                _errorMessage = "Failed to register user";
+            }
         }
         catch (Exception ex)
         {

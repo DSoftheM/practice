@@ -7,6 +7,7 @@ using TWeb.Storage;
 
 var builder = WebApplication.CreateBuilder(args);
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection")!;
+var jwtSecret = builder.Configuration.GetJwtSecretOrThrow();
 
 // Add services to the container.
 builder.Services
@@ -14,6 +15,7 @@ builder.Services
     .AddInteractiveServerComponents();
 builder.Services.AddBlazorBootstrap();
 builder.Services.AddHttpContextAccessor();
+builder.Services.AddAppAuthentication(jwtSecret);
 builder.Services.AddHttpClient<SignUp>(client =>
 {
     // client.BaseAddress = new Uri("http://localhost:5138");
@@ -30,20 +32,20 @@ var app = builder.Build();
 
 await DbStartup.Run(app);
 
-// Configure the HTTP request pipeline.
 if (!app.Environment.IsDevelopment())
 {
     app.UseExceptionHandler("/Error", createScopeForErrors: true);
-    // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
     app.UseHsts();
 }
 
 app.UseHttpsRedirection();
-
+app.UseAuthentication();
+app.UseAuthorization();
 app.UseStaticFiles();
 app.UseAntiforgery();
-app.MapControllers();
+app.MapControllers().RequireAuthorization();
 app.MapRazorComponents<App>()
-    .AddInteractiveServerRenderMode();
+    .AddInteractiveServerRenderMode()
+    .RequireAuthorization();
 
 app.Run();
