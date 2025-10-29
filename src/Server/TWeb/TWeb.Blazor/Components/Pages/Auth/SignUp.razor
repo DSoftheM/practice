@@ -1,8 +1,11 @@
 ﻿@page "/signup"
 @using System.ComponentModel.DataAnnotations
+@using System.Net
 @using TWeb.Services.Auth
 
 @inject AuthService AuthService
+@inject IHttpContextAccessor HttpContextAccessor
+@inject HttpClient Http
 
 @rendermode InteractiveServer
 
@@ -35,9 +38,9 @@
 
             <div style="display: flex; flex-direction: column; gap: 4px; align-items: start">
                 <Button Color="ButtonColor.Primary" type="@ButtonType.Submit">Sign Up</Button>
-                @if (!string.IsNullOrEmpty(ErrorMessage))
+                @if (!string.IsNullOrEmpty(_errorMessage))
                 {
-                    <div class="text-danger">@ErrorMessage</div>
+                    <div class="text-danger">@_errorMessage</div>
                 }
             </div>
         </div>
@@ -47,19 +50,19 @@
 @code {
     [SupplyParameterFromForm] private RegisterModel Model { get; set; } = new();
 
-    private string? ErrorMessage;
+    private string? _errorMessage;
 
     private async Task OnRegisterAsync()
     {
         if (Model.Password != Model.ConfirmPassword)
         {
-            ErrorMessage = "Passwords do not match";
+            _errorMessage = "Passwords do not match";
             return;
         }
 
         try
         {
-            await AuthService.Register(new AuthRegisterDto()
+            var response = await Http.PostAsJsonAsync("http://localhost:5138/api/auth/register", new AuthRegisterDto
             {
                 Login = Model.Login,
                 Password = Model.Password,
@@ -68,7 +71,7 @@
         }
         catch (Exception ex)
         {
-            ErrorMessage = ex.Message;
+            _errorMessage = ex.Message;
         }
     }
 
@@ -79,5 +82,4 @@
         public string Password { get; set; } = string.Empty;
         public string ConfirmPassword { get; set; } = string.Empty;
     }
-
 }

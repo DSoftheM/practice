@@ -9,6 +9,7 @@ public static class AuthOptions
     public const string Audience = "TWebAuthClient";
 
     public static DateTime RefreshTokenExpiryTime => DateTime.UtcNow.AddDays(7);
+    public static TimeSpan RefreshTokenExpiryDuration => TimeSpan.FromDays(7);
     public static TimeSpan AccessTokenExpiryDuration => TimeSpan.FromMinutes(60);
 
     public static SymmetricSecurityKey GetSymmetricSecurityKey(string key)

@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using TWeb.Blazor.Components;
+using TWeb.Blazor.Components.Pages.Auth;
 using TWeb.Blazor.Startup;
 using TWeb.Services.Auth;
 using TWeb.Storage;
@@ -12,6 +13,11 @@ builder.Services
     .AddRazorComponents()
     .AddInteractiveServerComponents();
 builder.Services.AddBlazorBootstrap();
+builder.Services.AddHttpContextAccessor();
+builder.Services.AddHttpClient<SignUp>(client =>
+{
+    // client.BaseAddress = new Uri("http://localhost:5138");
+});
 
 builder.Services.AddControllers();
 builder.Services.AddScoped<TokenGeneratorService>();
