@@ -1,9 +1,12 @@
 ﻿@page "/signin"
-@attribute [AllowAnonymous]
+@using Microsoft.AspNetCore.Authentication
 @using Microsoft.AspNetCore.Authorization
 @using TWeb.Services.Auth
-
+@using TWeb.Storage
+@inject HttpClient Http
+@inject NavigationManager Nav
 @inject AuthService AuthService
+@inject AppDbContext DbContext
 
 <PageTitle>Sign in</PageTitle>
 
@@ -23,6 +26,10 @@
             <InputText type="password" id="password" @bind-Value="Model.Password" required />
         </div>
         <button type="submit">Sign in</button>
+        @if (!string.IsNullOrEmpty(_errorMessage))
+        {
+            <div class="text-danger">@_errorMessage</div>
+        }
     </EditForm>
 </div>
 
@@ -33,9 +40,16 @@
         Login = string.Empty,
         Password = string.Empty
     };
+    
+    private string? _errorMessage;
+    
+    [CascadingParameter]
+    public HttpContext? HttpContext { get; set; }
 
     private async Task OnSubmit()
     {
-        await AuthService.Login(Model);
+        var claimsPrincipal = await AuthService.Login2(Model);
+        await HttpContext.SignInAsync(claimsPrincipal);
+        Nav.NavigateTo("/");
     }
 }

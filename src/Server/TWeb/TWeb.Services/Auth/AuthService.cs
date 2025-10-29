@@ -1,4 +1,5 @@
 ﻿using System.ComponentModel.DataAnnotations;
+using System.Security.Claims;
 using System.Security.Cryptography;
 using System.Text;
 using Microsoft.EntityFrameworkCore;
@@ -36,6 +37,26 @@ public class AuthService(AppDbContext context, TokenGeneratorService tokenGenera
             AccessToken = accessToken,
             RefreshToken = refreshToken.Token
         };
+    }
+    
+    public async Task<ClaimsPrincipal> Login2(AuthLoginDto dto)
+    {
+        var user = await context.Users.FirstOrDefaultAsync(x => x.Login == dto.Login);
+
+        if (user == null || CreateHash(dto.Password, user.PasswordSalt) != user.PasswordHash)
+            throw new ValidationException("Incorrect login or password");
+        
+        user.LastLoginAt = SystemTime.UtcNow;
+
+        var claims = new List<Claim>
+        {
+            new Claim(ClaimTypes.NameIdentifier, user.Id.ToString()),
+        };
+        
+        var identity = new ClaimsIdentity(claims, "Cookies");
+        var principal = new ClaimsPrincipal(identity);
+        
+        return principal;
     }
 
     public async Task<AuthTokens> Register(AuthRegisterDto dto)

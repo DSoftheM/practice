@@ -16,10 +16,10 @@ builder.Services
 builder.Services.AddBlazorBootstrap();
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddAppAuthentication(jwtSecret);
-builder.Services.AddHttpClient<SignUp>(client =>
-{
-    // client.BaseAddress = new Uri("http://localhost:5138");
-});
+builder.Services.AddAuthorization();
+builder.Services.AddCascadingAuthenticationState();
+builder.Services.AddHttpClient<SignUp>();
+builder.Services.AddHttpClient<SignIn>();
 
 builder.Services.AddControllers();
 builder.Services.AddScoped<TokenGeneratorService>();
@@ -43,9 +43,8 @@ app.UseAuthentication();
 app.UseAuthorization();
 app.UseStaticFiles();
 app.UseAntiforgery();
-app.MapControllers().RequireAuthorization();
+app.MapControllers();
 app.MapRazorComponents<App>()
-    .AddInteractiveServerRenderMode()
-    .RequireAuthorization();
+    .AddInteractiveServerRenderMode();
 
 app.Run();
