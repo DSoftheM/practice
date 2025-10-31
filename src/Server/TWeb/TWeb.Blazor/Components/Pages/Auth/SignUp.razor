@@ -1,11 +1,12 @@
 ﻿@page "/signup"
-@using System.ComponentModel.DataAnnotations
-@using System.Net
-@using Microsoft.AspNetCore.Authorization
+@using System.Text.Json
 @using TWeb.Services.Auth
 @inject AuthService AuthService
+@inject AuthHttpService AuthHttpService
 @inject IHttpContextAccessor HttpContextAccessor
 @inject HttpClient Http
+@inject NavigationManager Nav
+@inject IJSRuntime JS
 
 @rendermode InteractiveServer
 
@@ -14,7 +15,7 @@
 <h1>Sign up</h1>
 
 <div>
-    <EditForm OnValidSubmit="OnRegisterAsync" Model="Model" FormName="SignUpForm">
+    <EditForm OnValidSubmit="OnSubmit" Model="Model" FormName="SignUpForm">
         <DataAnnotationsValidator/>
         <ValidationSummary/>
 
@@ -33,7 +34,8 @@
             </div>
             <div>
                 <label for="confirm-password">Confirm Password</label>
-                <TextInput type="password" id="confirm-password" @bind-Value="Model.ConfirmPassword" required Placeholder="Confirm Password"/>
+                <TextInput type="password" id="confirm-password" @bind-Value="Model.ConfirmPassword" required
+                           Placeholder="Confirm Password"/>
             </div>
 
             <div style="display: flex; flex-direction: column; gap: 4px; align-items: start">
@@ -57,7 +59,9 @@
     private string? _errorMessage;
     private string? _successMessage;
 
-    private async Task OnRegisterAsync()
+    [CascadingParameter] public HttpContext? HttpContext { get; set; }
+
+    private async Task OnSubmit()
     {
         if (Model.Password != Model.ConfirmPassword)
         {
@@ -65,27 +69,22 @@
             return;
         }
 
-        try
+        var headers = new HeaderDictionary { { "Content-Type", "application/json" } };
+
+        await JS.InvokeVoidAsync("fetch", "/api/auth/register", new
         {
-            var response = await Http.PostAsJsonAsync("http://localhost:5138/api/auth/register", new AuthRegisterDto
+            method = "POST",
+            headers,
+            body = JsonSerializer.Serialize(new AuthRegisterDto
             {
                 Login = Model.Login,
                 Password = Model.Password,
                 Email = Model.Email
-            });
-            if (response.IsSuccessStatusCode)
-            {
-                _successMessage = "User registered successfully.";
-            }
-            else
-            {
-                _errorMessage = "Failed to register user";
-            }
-        }
-        catch (Exception ex)
-        {
-            _errorMessage = ex.Message;
-        }
+            }),
+            credentials = "include"
+        });
+
+        Nav.NavigateTo("/profile");
     }
 
     public class RegisterModel
@@ -95,4 +94,5 @@
         public string Password { get; set; } = string.Empty;
         public string ConfirmPassword { get; set; } = string.Empty;
     }
+
 }

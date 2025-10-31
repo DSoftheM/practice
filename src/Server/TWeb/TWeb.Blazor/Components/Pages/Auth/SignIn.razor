@@ -1,12 +1,13 @@
 ﻿@page "/signin"
-@using Microsoft.AspNetCore.Authentication
-@using Microsoft.AspNetCore.Authorization
+@using System.Text.Json
 @using TWeb.Services.Auth
 @using TWeb.Storage
 @inject HttpClient Http
 @inject NavigationManager Nav
 @inject AuthService AuthService
 @inject AppDbContext DbContext
+@inject IJSRuntime JS
+@rendermode InteractiveAuto
 
 <PageTitle>Sign in</PageTitle>
 
@@ -14,16 +15,16 @@
 
 <div>
     <EditForm OnValidSubmit="OnSubmit" Model="Model" FormName="SignInForm">
-        <DataAnnotationsValidator />
-        <ValidationSummary />
+        <DataAnnotationsValidator/>
+        <ValidationSummary/>
 
         <div>
             <label for="login">Login</label>
-            <InputText id="login" @bind-Value="Model.Login" required />
+            <InputText id="login" @bind-Value="Model.Login" required/>
         </div>
         <div>
             <label for="password">Password</label>
-            <InputText type="password" id="password" @bind-Value="Model.Password" required />
+            <InputText type="password" id="password" @bind-Value="Model.Password" required/>
         </div>
         <button type="submit">Sign in</button>
         @if (!string.IsNullOrEmpty(_errorMessage))
@@ -34,22 +35,52 @@
 </div>
 
 @code {
+
     [SupplyParameterFromForm]
     private AuthLoginDto Model { get; set; } = new()
     {
         Login = string.Empty,
         Password = string.Empty
     };
-    
+
     private string? _errorMessage;
+
+    [CascadingParameter] public HttpContext? HttpContext { get; set; }
     
-    [CascadingParameter]
-    public HttpContext? HttpContext { get; set; }
+    private bool _isReady;
+
+    protected override void OnAfterRender(bool firstRender)
+    {
+        if (firstRender)
+        {
+            _isReady = true;
+            StateHasChanged();
+        }
+    }
 
     private async Task OnSubmit()
     {
-        var claimsPrincipal = await AuthService.Login2(Model);
-        await HttpContext.SignInAsync(claimsPrincipal);
-        Nav.NavigateTo("/");
+        if (!_isReady)
+        {
+            _errorMessage = "Please wait until page is fully loaded.";
+            return;
+        }
+        
+        var headers = new HeaderDictionary { { "Content-Type", "application/json" } };
+
+        await JS.InvokeVoidAsync("fetch", "/api/auth/login", new
+        {
+            method = "POST",
+            headers,
+            body = JsonSerializer.Serialize(new AuthLoginDto
+            {
+                Login = Model.Login,
+                Password = Model.Password,
+            }),
+            credentials = "include"
+        });
+
+        Nav.NavigateTo("/profile");
     }
+
 }

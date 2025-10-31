@@ -9,8 +9,20 @@ Welcome to your new app.
 
 @code
 {
+    [CascadingParameter] public HttpContext HttpContext { get; set; }
+
     protected override async Task OnInitializedAsync()
     {
-        Nav.NavigateTo("/profile");
+        // var accessToken = HttpContextAccessor.HttpContext?.Request.Cookies["access_token"];
+        // if (accessToken == null)
+        // {
+        //     Nav.NavigateTo("/signin");
+        //     return;
+        // }
+
+        if (HttpContext.User.Identity.IsAuthenticated)
+            Nav.NavigateTo("/profile");
+        else
+            Nav.NavigateTo("/signin");
     }
 }

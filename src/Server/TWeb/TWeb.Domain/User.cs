@@ -11,13 +11,14 @@ public class User : ITimeAuditableEntity
     public DateTime CreatedAt { get; set; }
     public DateTime LastLoginAt { get; set; }
     public string PasswordSalt { get; set; }
+    public Subscription Subscription { get; set; }
 }
 
 public class Subscription
 {
     public Guid Id { get; set; }
-    // public Guid UserId { get; set; }
     public User User { get; set; }
+    public Guid UserId { get; set; }
     public SubscriptionPlan Plan { get; set; }
     public SubscriptionStatus Status { get; set; }
     public DateTime StartedAt { get; set; }
@@ -28,15 +29,15 @@ public class Subscription
 
 public enum SubscriptionPlan
 {
-    Free,
-    Pro
+    Free = 0,
+    Pro = 1
 }
 
 public enum SubscriptionStatus
 {
-    Active,
-    Canceled,
-    PastDue
+    Active = 0,
+    Canceled = 1,
+    PastDue = 2
 }
 
 // - UNIQUE(user_id, year, month)

@@ -1,18 +1,38 @@
-using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
 using TWeb.Services.Auth;
 
+namespace TWeb.Blazor.Extensions;
+
 public static class AuthServiceCollectionExtensions
 {
+ 
     public static void AddAppAuthentication(this IServiceCollection self, string jwtSecret)
     {
-        self.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme).AddCookie(options =>
-        {
-            options.LoginPath = "/signin";
-            options.AccessDeniedPath = "/access-denied";
-            options.Cookie.Name = "access_token";
-            options.Cookie.MaxAge = TimeSpan.FromMinutes(15);
-        });
+        self
+            .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+            .AddJwtBearer(options =>
+            {
+                options.Events = new JwtBearerEvents
+                {
+                    OnMessageReceived = context =>
+                    {
+                        context.Token = context.Request.Cookies["access_token"];
+                        return Task.CompletedTask;
+                    }
+                };
+
+                options.TokenValidationParameters = new TokenValidationParameters
+                {
+                    ValidIssuer = AuthOptions.Issuer,
+                    ValidAudience = AuthOptions.Audience,
+                    ValidateIssuer = true,
+                    ValidateAudience = true,
+                    ValidateLifetime = true,
+                    ValidateIssuerSigningKey = true,
+                    IssuerSigningKey = AuthOptions.GetSymmetricSecurityKey(jwtSecret),
+                    ClockSkew = TimeSpan.Zero
+                };
+            });
     }
 }

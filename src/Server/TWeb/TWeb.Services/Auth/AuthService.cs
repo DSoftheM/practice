@@ -11,35 +11,7 @@ namespace TWeb.Services.Auth;
 
 public class AuthService(AppDbContext context, TokenGeneratorService tokenGeneratorService)
 {
-    public async Task<AuthTokens> Login(AuthLoginDto dto)
-    {
-        var user = await context.Users.FirstOrDefaultAsync(x => x.Login == dto.Login);
-
-        if (user == null || CreateHash(dto.Password, user.PasswordSalt) != user.PasswordHash)
-            throw new ValidationException("Incorrect login or password");
-        
-        user.LastLoginAt = SystemTime.UtcNow;
-
-        var accessToken = tokenGeneratorService.Generate(user);
-
-        var refreshToken = new RefreshToken
-        {
-            Token = Guid.NewGuid().ToString(),
-            ExpiresAt = AuthOptions.RefreshTokenExpiryTime,
-            User = user,
-        };
-        
-        context.RefreshTokens.Add(refreshToken);
-        await context.SaveChangesAsync();
-
-        return new AuthTokens
-        {
-            AccessToken = accessToken,
-            RefreshToken = refreshToken.Token
-        };
-    }
-    
-    public async Task<ClaimsPrincipal> Login2(AuthLoginDto dto)
+    public async Task<ClaimsPrincipal> Login(AuthLoginDto dto)
     {
         var user = await context.Users.FirstOrDefaultAsync(x => x.Login == dto.Login);
 
@@ -50,11 +22,21 @@ public class AuthService(AppDbContext context, TokenGeneratorService tokenGenera
 
         var claims = new List<Claim>
         {
-            new Claim(ClaimTypes.NameIdentifier, user.Id.ToString()),
+            new(ClaimTypes.NameIdentifier, user.Id.ToString()),
         };
         
         var identity = new ClaimsIdentity(claims, "Cookies");
         var principal = new ClaimsPrincipal(identity);
+        
+        var refreshToken = new RefreshToken
+        {
+            Token = Guid.NewGuid().ToString(),
+            ExpiresAt = AuthOptions.RefreshTokenExpiryTime,
+            User = user,
+        };
+        
+        context.RefreshTokens.Add(refreshToken);
+        await context.SaveChangesAsync();
         
         return principal;
     }
@@ -63,7 +45,7 @@ public class AuthService(AppDbContext context, TokenGeneratorService tokenGenera
     {
         var existingUser = await context.Users.FirstOrDefaultAsync(x => x.Login == dto.Login);
         if (existingUser != null) 
-            throw new ValidationException("Пользователь с таким логином уже существует");
+            throw new ValidationException("User with this login already exists");
 
         var salt = Guid.NewGuid().ToString();
 
