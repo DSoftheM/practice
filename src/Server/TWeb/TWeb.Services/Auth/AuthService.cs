@@ -11,7 +11,7 @@ namespace TWeb.Services.Auth;
 
 public class AuthService(AppDbContext context, TokenGeneratorService tokenGeneratorService)
 {
-    public async Task<ClaimsPrincipal> Login(AuthLoginDto dto)
+    public async Task<AuthTokens> Login(AuthLoginDto dto)
     {
         var user = await context.Users.FirstOrDefaultAsync(x => x.Login == dto.Login);
 
@@ -20,14 +20,6 @@ public class AuthService(AppDbContext context, TokenGeneratorService tokenGenera
         
         user.LastLoginAt = SystemTime.UtcNow;
 
-        var claims = new List<Claim>
-        {
-            new(ClaimTypes.NameIdentifier, user.Id.ToString()),
-        };
-        
-        var identity = new ClaimsIdentity(claims, "Cookies");
-        var principal = new ClaimsPrincipal(identity);
-        
         var refreshToken = new RefreshToken
         {
             Token = Guid.NewGuid().ToString(),
@@ -38,7 +30,11 @@ public class AuthService(AppDbContext context, TokenGeneratorService tokenGenera
         context.RefreshTokens.Add(refreshToken);
         await context.SaveChangesAsync();
         
-        return principal;
+        return new AuthTokens()
+        {
+            AccessToken = tokenGeneratorService.Generate(user),
+            RefreshToken = refreshToken.Token
+        };
     }
 
     public async Task<AuthTokens> Register(AuthRegisterDto dto)

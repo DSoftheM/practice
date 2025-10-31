@@ -17,15 +17,15 @@ public class AuthController(AuthService authService) : BaseApiController
     private static CookieOptions RefreshTokenCookiesOptions =>
         new() { Path = "api/auth/refresh", HttpOnly = true, Expires = AuthOptions.RefreshTokenExpiryTime };
 
-    // [Route("login")]
-    // [HttpPost]
-    // [AllowAnonymous]
-    // public async Task Login(AuthLoginDto dto)
-    // {
-    //     var tokens = await authService.Login(dto);
-    //     Response.Cookies.Append("access_token", tokens.AccessToken, AccessTokenCookiesOptions);
-    //     Response.Cookies.Append("refresh_token", tokens.RefreshToken, RefreshTokenCookiesOptions);
-    // }
+    [Route("login")]
+    [HttpPost]
+    [AllowAnonymous]
+    public async Task Login(AuthLoginDto dto)
+    {
+        var tokens = await authService.Login(dto);
+        Response.Cookies.Append("access_token", tokens.AccessToken, AccessTokenCookiesOptions);
+        Response.Cookies.Append("refresh_token", tokens.RefreshToken, RefreshTokenCookiesOptions);
+    }
 
     [Route("register")]
     [HttpPost]

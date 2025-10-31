@@ -7,7 +7,8 @@
 @inject AuthService AuthService
 @inject AppDbContext DbContext
 @inject IJSRuntime JS
-@rendermode InteractiveAuto
+
+@rendermode InteractiveServer
 
 <PageTitle>Sign in</PageTitle>
 
@@ -47,25 +48,8 @@
 
     [CascadingParameter] public HttpContext? HttpContext { get; set; }
     
-    private bool _isReady;
-
-    protected override void OnAfterRender(bool firstRender)
-    {
-        if (firstRender)
-        {
-            _isReady = true;
-            StateHasChanged();
-        }
-    }
-
     private async Task OnSubmit()
     {
-        if (!_isReady)
-        {
-            _errorMessage = "Please wait until page is fully loaded.";
-            return;
-        }
-        
         var headers = new HeaderDictionary { { "Content-Type", "application/json" } };
 
         await JS.InvokeVoidAsync("fetch", "/api/auth/login", new
