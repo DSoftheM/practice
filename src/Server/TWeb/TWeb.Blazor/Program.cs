@@ -1,8 +1,10 @@
 using Microsoft.EntityFrameworkCore;
+using TWeb.Blazor;
 using TWeb.Blazor.Components;
 using TWeb.Blazor.Components.Pages.Auth;
 using TWeb.Blazor.Extensions;
 using TWeb.Blazor.Startup;
+using TWeb.Services;
 using TWeb.Services.Auth;
 using TWeb.Storage;
 
@@ -10,7 +12,19 @@ var builder = WebApplication.CreateBuilder(args);
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection")!;
 var jwtSecret = builder.Configuration.GetJwtSecretOrThrow();
 
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("AllowExtension",
+        corsBuilder => corsBuilder
+            .WithOrigins("chrome-extension://agfhmflkflfaleejoaodcoeejjfbbglh") // Todo: Get extension id from config
+            .AllowAnyHeader()
+            .AllowAnyMethod()
+            .AllowCredentials());
+});
+
 // Add services to the container.
+builder.Services.AddExceptionHandler<AppExceptionHandler>();
+builder.Services.AddProblemDetails();
 builder.Services
     .AddRazorComponents()
     .AddInteractiveServerComponents();
@@ -25,8 +39,10 @@ builder.Services.AddHttpClient<AuthHttpService>(client =>
 });
 
 builder.Services.AddControllers();
+builder.Services.AddTransient<PasswordValidator>();
 builder.Services.AddScoped<TokenGeneratorService>();
 builder.Services.AddDbContext<AppDbContext>(options => options.UseNpgsql(connectionString));
+builder.Services.AddScoped<UserService>();
 builder.Services.AddScoped<AuthService>();
 
 builder.Services.AddOptionsWithValidation<AuthConfiguration, AuthConfigurationValidator>("Auth");
@@ -42,6 +58,8 @@ if (!app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+app.UseExceptionHandler();
+app.UseCors("AllowExtension");
 app.UseAuthentication();
 app.UseAuthorization();
 app.UseStaticFiles();

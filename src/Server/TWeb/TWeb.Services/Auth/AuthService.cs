@@ -17,7 +17,7 @@ public class AuthService(AppDbContext context, TokenGeneratorService tokenGenera
 
         if (user == null || CreateHash(dto.Password, user.PasswordSalt) != user.PasswordHash)
             throw new ValidationException("Incorrect login or password");
-        
+
         user.LastLoginAt = SystemTime.UtcNow;
 
         var refreshToken = new RefreshToken
@@ -26,10 +26,10 @@ public class AuthService(AppDbContext context, TokenGeneratorService tokenGenera
             ExpiresAt = AuthOptions.RefreshTokenExpiryTime,
             User = user,
         };
-        
+
         context.RefreshTokens.Add(refreshToken);
         await context.SaveChangesAsync();
-        
+
         return new AuthTokens()
         {
             AccessToken = tokenGeneratorService.Generate(user),
@@ -40,7 +40,7 @@ public class AuthService(AppDbContext context, TokenGeneratorService tokenGenera
     public async Task<AuthTokens> Register(AuthRegisterDto dto)
     {
         var existingUser = await context.Users.FirstOrDefaultAsync(x => x.Login == dto.Login);
-        if (existingUser != null) 
+        if (existingUser != null)
             throw new ValidationException("User with this login already exists");
 
         var salt = Guid.NewGuid().ToString();
@@ -57,7 +57,7 @@ public class AuthService(AppDbContext context, TokenGeneratorService tokenGenera
             Role = UserRole.User,
             LastLoginAt = SystemTime.UtcNow,
         };
-        
+
         var refreshToken = new RefreshToken
         {
             Token = Guid.NewGuid().ToString(),
@@ -65,8 +65,30 @@ public class AuthService(AppDbContext context, TokenGeneratorService tokenGenera
             User = user,
         };
 
+        var subscription = new Subscription()
+        {
+            Id = Guid.NewGuid(),
+            User = user,
+            Plan = SubscriptionPlan.Free,
+            Status = SubscriptionStatus.Active,
+            StartedAt = SystemTime.UtcNow,
+            ExpiresAt = SystemTime.UtcNow.AddMonths(1),
+        };
+
+        var downloadCounter = new DownloadCounter
+        {
+            Id = Guid.NewGuid(),
+            User = user,
+            Year = SystemTime.UtcNow.Year,
+            Month = SystemTime.UtcNow.Month,
+            Count = 0,
+        };
+
         context.Users.Add(user);
+        context.Subscriptions.Add(subscription);
+        context.DownloadCounters.Add(downloadCounter);
         context.RefreshTokens.Add(refreshToken);
+
         await context.SaveChangesAsync();
 
         return new AuthTokens
@@ -75,6 +97,40 @@ public class AuthService(AppDbContext context, TokenGeneratorService tokenGenera
             RefreshToken = refreshToken.Token
         };
     }
+
+    public async Task<AuthTokens> RefreshTokens(string refreshToken)
+    {
+        var existingRefreshToken = await context.RefreshTokens
+            .Include(x => x.User)
+            .FirstOrDefaultAsync(x => x.Token == refreshToken);
+
+        if (existingRefreshToken == null)
+            throw new ValidationException("Invalid refresh token");
+
+        if (existingRefreshToken.ExpiresAt < DateTime.UtcNow)
+            throw new ValidationException("Expired refresh token");
+
+        var user = existingRefreshToken.User;
+
+        context.RefreshTokens.Remove(existingRefreshToken);
+
+        var newRefreshToken = new RefreshToken
+        {
+            Token = Guid.NewGuid().ToString(),
+            ExpiresAt = AuthOptions.RefreshTokenExpiryTime,
+            User = user
+        };
+
+        context.RefreshTokens.Add(newRefreshToken);
+        await context.SaveChangesAsync();
+
+        return new AuthTokens
+        {
+            AccessToken = tokenGeneratorService.Generate(user),
+            RefreshToken = newRefreshToken.Token
+        };
+    }
+
 
     private string CreateHash(string input, string salt)
     {

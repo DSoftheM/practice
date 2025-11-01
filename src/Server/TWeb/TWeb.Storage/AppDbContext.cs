@@ -9,6 +9,7 @@ public class AppDbContext : DbContext
     public DbSet<User> Users { get; set; }
     public DbSet<RefreshToken> RefreshTokens { get; set; }
     public DbSet<Subscription> Subscriptions { get; set; }
+    public DbSet<DownloadCounter> DownloadCounters { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

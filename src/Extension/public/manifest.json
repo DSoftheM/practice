@@ -3,7 +3,7 @@
   "name": "TG Media Downloader (Edu)",
   "version": "0.1.0",
   "permissions": ["downloads", "storage", "scripting", "activeTab", "notifications"],
-  "host_permissions": ["https://web.telegram.org/*"],
+  "host_permissions": ["https://web.telegram.org/*", "http://localhost:5138/*"],
   "background": { "service_worker": "./src/sw.js" },
   "content_scripts": [
     {

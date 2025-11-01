@@ -14,7 +14,7 @@ public class User : ITimeAuditableEntity
     public Subscription Subscription { get; set; }
 }
 
-public class Subscription
+public class Subscription : ITimeAuditableEntity
 {
     public Guid Id { get; set; }
     public User User { get; set; }
@@ -23,7 +23,7 @@ public class Subscription
     public SubscriptionStatus Status { get; set; }
     public DateTime StartedAt { get; set; }
     public DateTime ExpiresAt { get; set; }
-    public int DownloadsLimitMonth { get; set; }
+    public int? DownloadsLimitMonth => Plan == SubscriptionPlan.Free ? 3 : null;
     public DateTime CreatedAt { get; set; }
 }
 
@@ -41,7 +41,7 @@ public enum SubscriptionStatus
 }
 
 // - UNIQUE(user_id, year, month)
-public class DownloadCounter
+public class DownloadCounter : ITimeAuditableEntity
 {
     public Guid Id { get; set; }
     public User User { get; set; }
@@ -50,7 +50,7 @@ public class DownloadCounter
     public int Count { get; set; }
     public DateTime CreatedAt { get; set; }
 }
-     
+
 public class DownloadLog
 {
     public Guid Id { get; set; }
@@ -65,7 +65,6 @@ public class DownloadLog
     public string Result { get; set; } // 'allowed' | 'denied_limit' | 'denied_no_sub' | 'error'
     public DateTime CreatedAt { get; set; }
 }
-
 
 public class RefreshToken : ITimeAuditableEntity
 {

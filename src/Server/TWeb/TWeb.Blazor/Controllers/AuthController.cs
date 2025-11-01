@@ -8,23 +8,28 @@ public class AuthController(AuthService authService) : BaseApiController
 {
     private static CookieOptions AccessTokenCookiesOptions => new()
     {
-        HttpOnly = true,
+        HttpOnly = false,
         Expires = DateTime.UtcNow.Add(AuthOptions.AccessTokenExpiryDuration),
-        SameSite = SameSiteMode.None,
-        Secure = true
+        SameSite = SameSiteMode.Lax,
     };
 
-    private static CookieOptions RefreshTokenCookiesOptions =>
-        new() { Path = "api/auth/refresh", HttpOnly = true, Expires = AuthOptions.RefreshTokenExpiryTime };
+    private static CookieOptions RefreshTokenCookiesOptions => new()
+    {
+        HttpOnly = false,
+        Expires = AuthOptions.RefreshTokenExpiryTime,
+        SameSite = SameSiteMode.Lax,
+    };
 
     [Route("login")]
     [HttpPost]
     [AllowAnonymous]
-    public async Task Login(AuthLoginDto dto)
+    public async Task<AuthTokens> Login(AuthLoginDto dto)
     {
         var tokens = await authService.Login(dto);
+
         Response.Cookies.Append("access_token", tokens.AccessToken, AccessTokenCookiesOptions);
         Response.Cookies.Append("refresh_token", tokens.RefreshToken, RefreshTokenCookiesOptions);
+        return tokens;
     }
 
     [Route("register")]
@@ -37,15 +42,17 @@ public class AuthController(AuthService authService) : BaseApiController
         Response.Cookies.Append("refresh_token", tokens.RefreshToken, RefreshTokenCookiesOptions);
     }
 
-    // [Route("refresh")]
-    // [AllowAnonymous]
-    // public async Task RefreshTokens()
-    // {
-    //     var refreshToken = Request.Cookies["refresh_token"]!;
-    //     var tokens = await authService.RefreshTokens(refreshToken);
-    //     Response.Cookies.Append("access_token", tokens.AccessToken, AccessTokenCookiesOptions);
-    //     Response.Cookies.Append("refresh_token", tokens.RefreshToken, RefreshTokenCookiesOptions);
-    // }
+    [Route("refresh")]
+    [AllowAnonymous]
+    public async Task<AuthTokens> RefreshTokens()
+    {
+        var refreshToken = Request.Cookies["refresh_token"]!;
+        var tokens = await authService.RefreshTokens(refreshToken);
+
+        Response.Cookies.Append("access_token", tokens.AccessToken, AccessTokenCookiesOptions);
+        Response.Cookies.Append("refresh_token", tokens.RefreshToken, RefreshTokenCookiesOptions);
+        return tokens;
+    }
 
     [Route("logout")]
     [HttpGet]

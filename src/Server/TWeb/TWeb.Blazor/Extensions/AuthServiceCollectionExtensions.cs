@@ -6,7 +6,6 @@ namespace TWeb.Blazor.Extensions;
 
 public static class AuthServiceCollectionExtensions
 {
- 
     public static void AddAppAuthentication(this IServiceCollection self, string jwtSecret)
     {
         self

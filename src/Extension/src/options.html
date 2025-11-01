@@ -4,15 +4,31 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Document</title>
-    <link rel="stylesheet" href="./src/options.css" />
+    <link rel="stylesheet" href="./options.css" />
   </head>
   <body>
     <header>
-      <h1>Options</h1>
+      <h1>Settings</h1>
     </header>
     <main>
-      <label> <input type="checkbox" /> Enable feature X </label>
+      <form class="signin-form">
+        <label>
+          <p>Login</p>
+          <input type="text" name="login" class="login-input" />
+        </label>
+        <label>
+          <p>Password</p>
+          <input type="password" name="password" class="password-input" />
+        </label>
+        <button class="login-button">Log in</button>
+        <p class="error-message" hidden></p>
+      </form>
+      <div class="profile-section" hidden>
+        <h3>Profile</h3>
+        <pre></pre>
+        <button class="logout-button">Logout</button>
+      </div>
     </main>
-    <script src="./options.ts"></script>
+    <script src="./options_script.js"></script>
   </body>
 </html>
