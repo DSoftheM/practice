@@ -19,7 +19,7 @@ public class ProfileController(UserService userService) : BaseApiController
     }
 }
 
-public static class UserExtensions
+public static class ProfileExtensions
 {
     public static ProfileDto ToProfileDto(this User user)
     {
@@ -32,7 +32,24 @@ public static class UserExtensions
             LastLoginAt = user.LastLoginAt,
             CreatedAt = user.CreatedAt,
             EmailConfirmed = user.EmailConfirmed,
-            Subscription = user.Subscription
+            Subscription = user.Subscription.ToDto()
+        };
+    }
+}
+
+public static class SubscriptionExtensions
+{
+    public static SubscriptionDto ToDto(this Subscription subscription)
+    {
+        return new SubscriptionDto
+        {
+            Id = subscription.Id,
+            Plan = subscription.Plan,
+            Status = subscription.Status,
+            StartedAt = subscription.StartedAt,
+            ExpiresAt = subscription.ExpiresAt,
+            DownloadsLimitMonth = subscription.DownloadsLimitMonth,
+            CreatedAt = subscription.CreatedAt
         };
     }
 }

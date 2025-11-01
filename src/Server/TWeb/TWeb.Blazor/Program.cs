@@ -1,3 +1,4 @@
+using System.Text.Json.Serialization;
 using Microsoft.EntityFrameworkCore;
 using TWeb.Blazor;
 using TWeb.Blazor.Components;
@@ -33,13 +34,15 @@ builder.Services.AddHttpContextAccessor();
 builder.Services.AddAppAuthentication(jwtSecret);
 builder.Services.AddAuthorization();
 builder.Services.AddCascadingAuthenticationState();
-builder.Services.AddHttpClient<AuthHttpService>(client =>
-{
-    client.BaseAddress = new Uri("http://localhost:5138/");
-});
+builder.Services.AddHttpClient<AuthHttpService>(client => { client.BaseAddress = new Uri("http://localhost:5138/"); });
 
-builder.Services.AddControllers();
+builder.Services.AddControllers().AddJsonOptions(options =>
+{
+    options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter());
+});
 builder.Services.AddTransient<PasswordValidator>();
+builder.Services.AddScoped<DownloadsCounterService>();
+builder.Services.AddScoped<DownloadsService>();
 builder.Services.AddScoped<TokenGeneratorService>();
 builder.Services.AddDbContext<AppDbContext>(options => options.UseNpgsql(connectionString));
 builder.Services.AddScoped<UserService>();

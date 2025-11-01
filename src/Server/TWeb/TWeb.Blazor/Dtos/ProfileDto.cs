@@ -11,5 +11,5 @@ public class ProfileDto
     public bool EmailConfirmed { get; set; }
     public DateTime CreatedAt { get; set; }
     public DateTime LastLoginAt { get; set; }
-    public Subscription Subscription { get; set; }
+    public SubscriptionDto Subscription { get; set; }
 }

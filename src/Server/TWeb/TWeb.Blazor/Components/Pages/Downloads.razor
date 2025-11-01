@@ -1,0 +1,50 @@
+﻿@page "/downloads"
+@using Microsoft.AspNetCore.Authorization
+@using TWeb.Models
+@using TWeb.Services
+@attribute [Authorize]
+@rendermode InteractiveServer
+
+@inject DownloadsService DownloadsService
+
+<PageTitle>Downloads</PageTitle>
+
+<h1>Downloads</h1>
+
+<ol>
+    @if (_logs == null)
+    {
+        <li>Loading...</li>
+    }
+    else if (_logs.Count == 0)
+    {
+        <li>No logs found.</li>
+    }
+    else
+    {
+        @foreach (var log in _logs)
+        {
+            <li>
+                @log.Id
+                @log.CreatedAt
+                @log.FileName
+                @log.FileSizeBytes
+                @log.MediaType
+                @log.Source
+                @log.Result
+                @log.TelegramDialog
+                @log.TelegramMessageId
+                @log.TelegramPageUrl
+            </li>
+        }
+    }
+</ol>
+
+@code {
+    private List<DownloadLog>? _logs;
+
+    protected override async Task OnInitializedAsync()
+    {
+        _logs = await DownloadsService.GetDownloads();
+    }
+}
