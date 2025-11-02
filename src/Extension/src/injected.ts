@@ -1,5 +1,4 @@
-import { CreateDownloadLogDto, DownloadResult } from "./api-provider"
-import { Profile } from "./profile"
+import { CreateDownloadLogDto } from "./api-provider"
 
 document.addEventListener("video_download", async (event: any) => {
   const { src, fileName = "video.mp4", tokens } = event.detail
@@ -17,7 +16,7 @@ document.addEventListener("video_download", async (event: any) => {
   total = parseInt(contentRange.split("/")[1])
   console.log(`Total file size: ${total} bytes`)
 
-  const response = await getLogDownload(tokens, {
+  const { result } = await getLogDownload(tokens, {
     fileName,
     fileSizeBytes: total,
     mediaType: "video",
@@ -25,7 +24,11 @@ document.addEventListener("video_download", async (event: any) => {
     telegramDialog: "",
     telegramMessageId: 1,
   })
-  console.log(response)
+
+  if (result !== DownloadResult.Allowed) {
+    alert(`Exceeded limit. Result = ${result}`)
+    return
+  }
 
   while (start < total) {
     const end = Math.min(start + CHUNK_SIZE - 1, total - 1)
@@ -78,4 +81,11 @@ export function getLogDownload(tokens: Tokens, log: CreateDownloadLogDto): Promi
     },
     body: JSON.stringify(log),
   }).then((res) => res.json())
+}
+
+enum DownloadResult {
+  Allowed = "Allowed",
+  DeniedLimit = "DeniedLimit",
+  DeniedNoSub = "DeniedNoSub",
+  Error = "Error",
 }

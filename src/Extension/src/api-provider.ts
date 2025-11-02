@@ -40,13 +40,6 @@ export function refreshTokens() {
 //   telegramPageUrl?: string;
 // }
 
-export enum DownloadResult {
-  Allowed = "Allowed",
-  DeniedLimit = "DeniedLimit",
-  DeniedNoSub = "DeniedNoSub",
-  Error = "Error",
-}
-
 export type CreateDownloadLogDto = {
   source: "chrome_extension" | "web"
   telegramDialog: string
