@@ -16,7 +16,8 @@ public static class AuthServiceCollectionExtensions
                 {
                     OnMessageReceived = context =>
                     {
-                        context.Token = context.Request.Cookies["access_token"];
+                        context.Token = context.Request.Cookies["access_token"] 
+                                        ?? context.Request.Headers["Authorization"].ToString().Replace("Bearer ", "");
                         return Task.CompletedTask;
                     }
                 };

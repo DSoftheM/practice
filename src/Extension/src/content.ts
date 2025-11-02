@@ -1,8 +1,11 @@
 import debounce from "lodash.debounce"
-import { Message } from "./message"
+// import { getProfileResponse } from "./api-provider"
+
+function getProfileResponse() {
+  return fetch("http://localhost:5138/api/profile")
+}
 
 const processVideo = debounce(_processVideo, 300)
-const processAudio = debounce(_processAudio, 300)
 
 let messagesLayout: HTMLElement = null!
 
@@ -18,7 +21,6 @@ inject()
 
 function start() {
   const processedVideos = new Set<HTMLVideoElement>()
-  const processedAudios = new Set<HTMLAudioElement>()
 
   console.log("Tweb extension has started")
 
@@ -38,12 +40,6 @@ function start() {
           processedVideos.add(node)
           processVideo(node)
         }
-
-        if (node instanceof HTMLAudioElement && !processedAudios.has(node)) {
-          console.log(`Found new audio: ${node.src}`, node)
-          processedAudios.add(node)
-          processAudio(node)
-        }
       })
     })
   })
@@ -59,14 +55,6 @@ function _processVideo(videoElement: HTMLVideoElement) {
   videoElement.parentElement?.parentElement?.appendChild(createDownloadVideoButton(src))
 }
 
-function _processAudio(audioElement: HTMLAudioElement) {
-  console.log(`Found new audio: ${audioElement.src}`, audioElement)
-
-  const src = (audioElement.src || audioElement.querySelector("source")?.src)!
-
-  audioElement.parentElement?.parentElement?.appendChild(createDownloadAudioButton(src))
-}
-
 function inject() {
   const script = document.createElement("script")
   script.src = chrome.runtime.getURL("src/injected.js")
@@ -78,20 +66,16 @@ function createDownloadVideoButton(src: string) {
   const button = document.createElement("button")
   button.innerText = `Download Video`
   button.classList.add(prefix(`download-video-button`))
-  button.addEventListener("click", () => {
-    document.dispatchEvent(new CustomEvent("video_download", { detail: { src } }))
-  })
-  return button
-}
 
-function createDownloadAudioButton(src: string) {
-  const button = document.createElement("button")
-  button.innerText = `Download Audio`
-  button.classList.add(prefix(`download-audio-button`))
-  button.addEventListener("click", () => {
-    console.log(`Downloading audio from ${src}`)
-    const message: Message = { type: "DOWNLOAD", mediaInfo: { src, type: "audio" } }
-    chrome.runtime.sendMessage(message)
+  button.addEventListener("click", async () => {
+    chrome.storage.local.get(["accessToken", "refreshToken"], (tokens) => {
+      if (tokens) {
+        const ev = new CustomEvent("video_download", { detail: { src, tokens } })
+        document.dispatchEvent(ev)
+      } else {
+        alert("Go to the options page and log in")
+      }
+    })
   })
   return button
 }
@@ -99,17 +83,3 @@ function createDownloadAudioButton(src: string) {
 function prefix(str: string) {
   return `tweb_${str}`
 }
-
-chrome.runtime.onMessage.addListener((msg) => {
-  if (msg.type === "FETCH_BLOB") {
-    fetch(msg.src)
-      .then((r) => r.blob())
-      .then((blob) => {
-        chrome.runtime.sendMessage({
-          type: "BLOB_READY",
-          blobData: URL.createObjectURL(blob),
-          originalType: msg.mediaType,
-        })
-      })
-  }
-})

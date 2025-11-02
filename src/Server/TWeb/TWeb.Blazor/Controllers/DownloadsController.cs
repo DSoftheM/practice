@@ -5,13 +5,15 @@ using TWeb.Services;
 
 namespace TWeb.Blazor.Controllers;
 
+
 public class DownloadsController(DownloadsService downloadsService) : BaseApiController
 {
     [Route("log")]
     [HttpPost]
-    public async Task Log(CreateDownloadLogDto dto)
+    public async Task<object> Log(CreateDownloadLogDto dto)
     {
-        await downloadsService.Log(dto);
+        var result = await downloadsService.Log(dto);
+        return new { Result = result };
     }
 
     [Route("")]

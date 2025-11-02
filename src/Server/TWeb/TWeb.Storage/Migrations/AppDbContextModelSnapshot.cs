@@ -50,6 +50,53 @@ namespace TWeb.Storage.Migrations
                     b.ToTable("DownloadCounters");
                 });
 
+            modelBuilder.Entity("TWeb.Models.DownloadLog", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("FileName")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<long>("FileSizeBytes")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("MediaType")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<int>("Result")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Source")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("TelegramDialog")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<long>("TelegramMessageId")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("TelegramPageUrl")
+                        .HasColumnType("text");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("DownloadLogs");
+                });
+
             modelBuilder.Entity("TWeb.Models.RefreshToken", b =>
                 {
                     b.Property<Guid>("Id")
@@ -161,6 +208,17 @@ namespace TWeb.Storage.Migrations
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("TWeb.Models.DownloadLog", b =>
+                {
+                    b.HasOne("TWeb.Models.User", "User")
+                        .WithMany("DownloadLogs")
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("User");
+                });
+
             modelBuilder.Entity("TWeb.Models.RefreshToken", b =>
                 {
                     b.HasOne("TWeb.Models.User", "User")
@@ -185,6 +243,8 @@ namespace TWeb.Storage.Migrations
 
             modelBuilder.Entity("TWeb.Models.User", b =>
                 {
+                    b.Navigation("DownloadLogs");
+
                     b.Navigation("Subscription")
                         .IsRequired();
                 });

@@ -4,25 +4,28 @@
   "version": "0.1.0",
   "permissions": ["downloads", "storage", "scripting", "activeTab", "notifications"],
   "host_permissions": ["https://web.telegram.org/*", "http://localhost:5138/*"],
-  "background": { "service_worker": "./src/sw.js" },
+  "background": {
+    "service_worker": "src/sw.ts",
+    "type": "module"
+  },
   "content_scripts": [
     {
       "matches": ["https://web.telegram.org/*"],
-      "js": ["./src/content.js"],
-      "css": ["./src/content.css"],
+      "js": ["src/content.ts"],
+      "css": ["src/css/content.css"],
       "run_at": "document_idle"
     }
   ],
   "action": {
-    "default_icon": "icons/icon48.png",
+    "default_icon": "public/icons/icon48.png",
     "default_title": "TG Media Downloader",
-    "default_popup": "./src/popup.html"
+    "default_popup": "src/popup.html"
   },
   "web_accessible_resources": [
     {
-      "resources": ["src/injected.js"],
+      "resources": ["src/injected.ts"],
       "matches": ["https://web.telegram.org/*"]
     }
   ],
-  "options_page": "./src/options.html"
+  "options_page": "src/options.html"
 }

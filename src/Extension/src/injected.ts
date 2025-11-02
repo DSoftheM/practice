@@ -1,5 +1,8 @@
+import { CreateDownloadLogDto, DownloadResult } from "./api-provider"
+import { Profile } from "./profile"
+
 document.addEventListener("video_download", async (event: any) => {
-  const { src, fileName = "video.mp4" } = event.detail
+  const { src, fileName = "video.mp4", tokens } = event.detail
   console.log(`Injected script received download request for video from ${src}`)
 
   const CHUNK_SIZE = 1024 * 1024 * 1 // 1 MB per chunk
@@ -13,6 +16,16 @@ document.addEventListener("video_download", async (event: any) => {
 
   total = parseInt(contentRange.split("/")[1])
   console.log(`Total file size: ${total} bytes`)
+
+  const response = await getLogDownload(tokens, {
+    fileName,
+    fileSizeBytes: total,
+    mediaType: "video",
+    source: "chrome_extension",
+    telegramDialog: "",
+    telegramMessageId: 1,
+  })
+  console.log(response)
 
   while (start < total) {
     const end = Math.min(start + CHUNK_SIZE - 1, total - 1)
@@ -49,4 +62,20 @@ function saveBlob(blob: Blob, filename: string) {
   a.click()
   a.remove()
   URL.revokeObjectURL(url)
+}
+
+export type Tokens = {
+  accessToken: string
+  refreshToken: string
+}
+
+export function getLogDownload(tokens: Tokens, log: CreateDownloadLogDto): Promise<{ result: DownloadResult }> {
+  return fetch("http://localhost:5138/api/downloads/log", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${tokens.accessToken}`,
+    },
+    body: JSON.stringify(log),
+  }).then((res) => res.json())
 }

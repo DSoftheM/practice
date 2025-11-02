@@ -13,13 +13,6 @@ Welcome to your new app.
 
     protected override async Task OnInitializedAsync()
     {
-        // var accessToken = HttpContextAccessor.HttpContext?.Request.Cookies["access_token"];
-        // if (accessToken == null)
-        // {
-        //     Nav.NavigateTo("/signin");
-        //     return;
-        // }
-
         if (HttpContext.User.Identity.IsAuthenticated)
             Nav.NavigateTo("/profile");
         else

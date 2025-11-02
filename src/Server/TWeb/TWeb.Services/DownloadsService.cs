@@ -15,7 +15,7 @@ public class DownloadsService(AppDbContext dbContext, UserService userService, D
             .ToListAsync();
     }
 
-    public async Task Log(CreateDownloadLogDto dto)
+    public async Task<DownloadResult> Log(CreateDownloadLogDto dto)
     {
         var counter = await downloadsCounterService.GetCurrentCounter();
         var user = await userService.GetCurrentUser();
@@ -42,6 +42,7 @@ public class DownloadsService(AppDbContext dbContext, UserService userService, D
 
         dbContext.DownloadLogs.Add(log);
         await dbContext.SaveChangesAsync();
+        return result;
     }
 }
 

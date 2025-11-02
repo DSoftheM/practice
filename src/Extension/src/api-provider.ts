@@ -25,3 +25,34 @@ export function getProfileResponse() {
 export function refreshTokens() {
   return fetch("http://localhost:5138/api/auth/refresh?setCookies=false").then((res) => res.json())
 }
+
+// export type DownloadLog = {
+//   id: string;
+//   user: User;
+//   result: DownloadResult;
+//   createdAt: string; // ISO date string
+//   source: 'chrome_extension' | 'web';
+//   telegramDialog: string; // channel username / id
+//   telegramMessageId: number;
+//   mediaType: 'video' | 'audio' | 'unknown';
+//   fileName: string;
+//   fileSizeBytes: number;
+//   telegramPageUrl?: string;
+// }
+
+export enum DownloadResult {
+  Allowed = "Allowed",
+  DeniedLimit = "DeniedLimit",
+  DeniedNoSub = "DeniedNoSub",
+  Error = "Error",
+}
+
+export type CreateDownloadLogDto = {
+  source: "chrome_extension" | "web"
+  telegramDialog: string
+  telegramMessageId: number
+  mediaType: "video" | "audio" | "unknown"
+  fileName: string
+  fileSizeBytes: number
+  telegramPageUrl?: string
+}
