@@ -1,14 +1,32 @@
 ﻿@page "/profile"
+@using System.Text.Json
+@using System.Text.Json.Serialization
 @using Microsoft.AspNetCore.Authorization
+@using TWeb.Services
 @attribute [Authorize]
 @rendermode InteractiveServer
+@inject UserService UserService
 
 <PageTitle>Profile</PageTitle>
 
 <h1>Profile</h1>
 
-<p>Subscription status: @subscriptionStatus</p>
+<pre>@subscriptionStatus</pre>
 
 @code {
-    private string subscriptionStatus = "Not subscribed";
+    private string subscriptionStatus = "Loading...";
+
+    protected override async Task OnInitializedAsync()
+    {
+        var user = await UserService.GetCurrentUser();
+        subscriptionStatus = JsonSerializer.Serialize(new
+        {
+            user.Subscription.ExpiresAt,
+            user.Subscription.Plan,
+            user.Subscription.Status,
+            user.Subscription.CreatedAt,
+            user.Subscription.DownloadsLimitMonth
+        }, new JsonSerializerOptions { WriteIndented = true, Converters = { new JsonStringEnumConverter() }});
+    }
+
 }

@@ -24,17 +24,17 @@
     {
         @foreach (var log in _logs)
         {
-            <li>
-                @log.Id
-                @log.CreatedAt
-                @log.FileName
-                @log.FileSizeBytes
-                @log.MediaType
-                @log.Source
-                @log.Result
-                @log.TelegramDialog
-                @log.TelegramMessageId
-                @log.TelegramPageUrl
+            <li style="margin-bottom: 12px">
+                <Card>
+                    <CardBody>
+                        <CardTitle>@log.FileName, @log.CreatedAt</CardTitle>
+                        <CardText>@log.MediaType, @log.FileSizeBytes bytes</CardText>
+                        <CardText>From @log.Source</CardText>
+                        <CardText>@(log.Result == DownloadResult.Allowed
+                                          ? "✅"
+                                          : "❌") @log.Result</CardText>
+                    </CardBody>
+                </Card>
             </li>
         }
     }
@@ -47,4 +47,5 @@
     {
         _logs = await DownloadsService.GetDownloads();
     }
+
 }

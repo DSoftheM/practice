@@ -9,6 +9,9 @@ public static class HttpContextAccessorExtensions
     {
         var httpContext = httpContextAccessor.HttpContext
                           ?? throw new InvalidOperationException("HttpContext is not available.");
+        
+        if (!httpContext.User.Identity.IsAuthenticated)
+            throw new UnauthorizedAccessException("User is not authenticated.");
 
         var claim = httpContext.User.Claims
             .FirstOrDefault(x => x.Type == ClaimTypes.NameIdentifier);
