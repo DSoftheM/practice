@@ -8,6 +8,10 @@
     </PropertyGroup>
 
     <ItemGroup>
+        <PackageReference Include="Microsoft.AspNetCore.App" />
+    </ItemGroup>
+
+    <ItemGroup>
       <ProjectReference Include="..\TWeb.Services\TWeb.Services.csproj" />
     </ItemGroup>
 
@@ -24,6 +28,16 @@
     <ItemGroup>
       <_ContentIncludedByDefault Remove="wwwroot\bootstrap\bootstrap.min.css" />
       <_ContentIncludedByDefault Remove="wwwroot\bootstrap\bootstrap.min.css.map" />
+      <_ContentIncludedByDefault Remove="testpub\test\web.config" />
+      <_ContentIncludedByDefault Remove="testpub\web.config" />
+      <_ContentIncludedByDefault Remove="testpub\appsettings.Development.json" />
+      <_ContentIncludedByDefault Remove="testpub\appsettings.json" />
+      <_ContentIncludedByDefault Remove="testpub\test\appsettings.Development.json" />
+      <_ContentIncludedByDefault Remove="testpub\test\appsettings.json" />
+      <_ContentIncludedByDefault Remove="testpub\test\TWeb.Blazor.deps.json" />
+      <_ContentIncludedByDefault Remove="testpub\test\TWeb.Blazor.runtimeconfig.json" />
+      <_ContentIncludedByDefault Remove="testpub\TWeb.Blazor.deps.json" />
+      <_ContentIncludedByDefault Remove="testpub\TWeb.Blazor.runtimeconfig.json" />
     </ItemGroup>
 
     <ItemGroup>

@@ -70,7 +70,7 @@ app.UseCors("AllowExtension");
 app.UseAuthentication();
 app.UseAuthorization();
 app.UseStaticFiles();
-app.UseAntiforgery();
+// app.UseAntiforgery();
 app.MapControllers();
 app.MapRazorComponents<App>()
     .AddInteractiveServerRenderMode();
