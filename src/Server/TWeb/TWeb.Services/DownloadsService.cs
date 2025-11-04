@@ -6,7 +6,10 @@ using TWeb.Storage;
 
 namespace TWeb.Services;
 
-public class DownloadsService(AppDbContext dbContext, UserService userService, DownloadsCounterService downloadsCounterService)
+public class DownloadsService(
+    AppDbContext dbContext,
+    UserService userService,
+    DownloadsCounterService downloadsCounterService)
 {
     public async Task<List<DownloadLog>> GetDownloads()
     {
@@ -21,10 +24,13 @@ public class DownloadsService(AppDbContext dbContext, UserService userService, D
         var user = await userService.GetCurrentUser();
         var result = DownloadResult.Allowed;
 
-        if (counter.Count >= user.Subscription.DownloadsLimitMonth)
-            result = DownloadResult.DeniedLimit;
-        else
-            counter.Count++;
+        if (user.Role != UserRole.Admin)
+        {
+            if (counter.Count >= user.Subscription.DownloadsLimitMonth)
+                result = DownloadResult.DeniedLimit;
+            else
+                counter.Count++;
+        }
 
         var log = new DownloadLog()
         {
@@ -51,11 +57,11 @@ public class DownloadsCounterService(AppDbContext dbContext, UserService userSer
     public async Task<DownloadCounter> GetCurrentCounter()
     {
         var user = await userService.GetCurrentUser();
-        
+
         var counter = await dbContext.DownloadCounters.Where(x => x.User.Id == userService.UserId)
             .Where(x => x.Month == SystemTime.UtcNow.Month)
             .Where(x => x.Year == SystemTime.UtcNow.Year).SingleOrDefaultAsync();
-        
+
         if (counter == null)
         {
             counter = new DownloadCounter()

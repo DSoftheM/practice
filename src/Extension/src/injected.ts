@@ -25,6 +25,11 @@ document.addEventListener("video_download", async (event: any) => {
     telegramMessageId: 1,
   })
 
+  if (!result) {
+    alert(`You should log in on the "options" page`)
+    return
+  }
+
   if (result !== DownloadResult.Allowed) {
     alert(`Exceeded limit. Result = ${result}`)
     return

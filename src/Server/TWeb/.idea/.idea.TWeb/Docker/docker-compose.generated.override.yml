@@ -1,0 +1,21 @@
+# This is a generated file. Not intended for manual editing.
+services:
+  tweb-blazor:
+    build:
+      context: "D:\\projects\\tweb\\src\\Server\\TWeb"
+      dockerfile: "Dockerfile"
+      target: "base"
+    command: []
+    entrypoint:
+    - "dotnet"
+    - "/app/bin/Debug/net8.0/TWeb.Blazor.dll"
+    environment:
+      ASPNETCORE_STATICWEBASSETS: "/app/bin/Debug/net8.0/TWeb.Blazor.staticwebassets.runtime.CT.json"
+      DOTNET_USE_POLLING_FILE_WATCHER: "true"
+    image: "tweb.blazor:dev"
+    ports: []
+    volumes:
+    - "D:\\projects\\tweb\\src\\Server\\TWeb\\TWeb.Blazor:/app:rw"
+    - "D:\\projects\\tweb\\src\\Server\\TWeb:/src:rw"
+    - "C:\\Users\\brave\\.nuget\\packages:/root/.nuget/packages"
+    working_dir: "/app"

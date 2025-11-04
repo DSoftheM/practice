@@ -13,11 +13,14 @@ var builder = WebApplication.CreateBuilder(args);
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection")!;
 var jwtSecret = builder.Configuration.GetJwtSecretOrThrow();
 
+Console.WriteLine(123);
+Console.WriteLine(connectionString);
+
 builder.Services.AddCors(options =>
 {
     options.AddPolicy("AllowExtension",
         corsBuilder => corsBuilder
-            // Todo: Get extension id from config
+            // Todo: Get extension id from config/
             .WithOrigins("chrome-extension://agfhmflkflfaleejoaodcoeejjfbbglh", "https://web.telegram.org") 
             .AllowAnyHeader()
             .AllowAnyMethod()
